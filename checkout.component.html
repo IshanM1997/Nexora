@@ -1,0 +1,140 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Checkout</h1>
+    <p>Complete your order securely</p>
+  </div>
+
+  <!-- Order placed confirmation -->
+  <div *ngIf="orderPlaced" class="success-card">
+    <mat-icon>check_circle</mat-icon>
+    <h2>Order Placed Successfully!</h2>
+    <p>Thank you for your purchase. You'll receive a confirmation shortly.</p>
+    <button mat-raised-button color="primary" routerLink="/store">Continue Shopping</button>
+  </div>
+
+  <div *ngIf="!orderPlaced" class="checkout-layout">
+    <div class="forms-col">
+      <mat-stepper orientation="vertical" [linear]="true" #stepper>
+
+        <!-- Step 1: Shipping -->
+        <mat-step [stepControl]="addressForm" label="Shipping Address">
+          <form [formGroup]="addressForm">
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>First Name</mat-label>
+                <input matInput formControlName="firstName" />
+                <mat-error>{{ getError(addressForm, 'firstName') }}</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Last Name</mat-label>
+                <input matInput formControlName="lastName" />
+                <mat-error>{{ getError(addressForm, 'lastName') }}</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" type="email" />
+                <mat-error>{{ getError(addressForm, 'email') }}</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Phone</mat-label>
+                <input matInput formControlName="phone" />
+                <mat-error>{{ getError(addressForm, 'phone') }}</mat-error>
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Street Address</mat-label>
+              <input matInput formControlName="address" />
+              <mat-error>{{ getError(addressForm, 'address') }}</mat-error>
+            </mat-form-field>
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>City</mat-label>
+                <input matInput formControlName="city" />
+                <mat-error>{{ getError(addressForm, 'city') }}</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Postcode</mat-label>
+                <input matInput formControlName="postcode" />
+                <mat-error>{{ getError(addressForm, 'postcode') }}</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Country</mat-label>
+                <mat-select formControlName="country">
+                  <mat-option value="US">United States</mat-option>
+                  <mat-option value="GB">United Kingdom</mat-option>
+                  <mat-option value="AU">Australia</mat-option>
+                  <mat-option value="CA">Canada</mat-option>
+                  <mat-option value="IN">India</mat-option>
+                </mat-select>
+                <mat-error>{{ getError(addressForm, 'country') }}</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="step-actions">
+              <button mat-raised-button color="primary" matStepperNext
+                [disabled]="addressForm.invalid">Next</button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- Step 2: Payment -->
+        <mat-step [stepControl]="paymentForm" label="Payment">
+          <form [formGroup]="paymentForm">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Name on Card</mat-label>
+              <input matInput formControlName="cardName" />
+              <mat-error>{{ getError(paymentForm, 'cardName') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Card Number (16 digits)</mat-label>
+              <input matInput formControlName="cardNumber" maxlength="16" />
+              <mat-icon matSuffix>credit_card</mat-icon>
+              <mat-error>{{ getError(paymentForm, 'cardNumber') }}</mat-error>
+            </mat-form-field>
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Expiry (MM/YY)</mat-label>
+                <input matInput formControlName="expiry" placeholder="01/27" />
+                <mat-error>{{ getError(paymentForm, 'expiry') }}</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>CVV</mat-label>
+                <input matInput formControlName="cvv" type="password" maxlength="4" />
+                <mat-error>{{ getError(paymentForm, 'cvv') }}</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext
+                [disabled]="paymentForm.invalid">Review Order</button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- Step 3: Confirm -->
+        <mat-step label="Place Order">
+          <p class="confirm-text">Order total: <strong>{{ total$ | async | currency }}</strong></p>
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>Back</button>
+            <button mat-raised-button color="primary"
+              (click)="placeOrder()" [disabled]="isSubmitting">
+              <mat-spinner *ngIf="isSubmitting" diameter="20"></mat-spinner>
+              {{ isSubmitting ? 'Processing…' : 'Place Order' }}
+            </button>
+          </div>
+        </mat-step>
+
+      </mat-stepper>
+    </div>
+
+    <!-- Order summary sidebar -->
+    <mat-card class="summary-card">
+      <mat-card-header><mat-card-title>Order Summary</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p class="total-line">Total: <strong>{{ total$ | async | currency }}</strong></p>
+        <p class="text-muted" style="font-size:0.8rem;">Taxes and shipping calculated at final step.</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+.checkout-layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
+.forms-col { min-width: 0; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.full-width { width: 100%; }
+mat-form-field { width: 100%; }
+.step-actions { display: flex; gap: 12px; margin-top: 16px; padding: 8px 0; }
+.summary-card {
+  background: var(--c-surface); border: 1px solid var(--c-border);
+  border-radius: var(--radius-xl); padding: 20px; position: sticky; top: 80px;
+}
+.summary-title { font-size: 1rem; font-weight: 600; color: var(--c-text); margin: 0 0 12px; }
+.total-line { font-size: 1.125rem; margin: 8px 0; font-weight: 600; color: var(--c-text); }
+.confirm-text { font-size: 1rem; margin: 16px 0; color: var(--c-text); }
+.success-card {
+  text-align: center; padding: 60px 20px;
+  background: var(--c-surface); border: 1px solid var(--c-border);
+  border-radius: var(--radius-xl);
+  mat-icon { font-size: 64px; width: 64px; height: 64px; color: #059669; }
+  h2 { margin: 16px 0 8px; font-weight: 600; }
+  p  { color: var(--c-muted); margin-bottom: 24px; }
+}
+@media (max-width: 768px) { .checkout-layout { grid-template-columns: 1fr; } }

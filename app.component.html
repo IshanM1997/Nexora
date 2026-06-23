@@ -1,0 +1,62 @@
+<!-- Loading bar -->
+<div class="load-bar" *ngIf="loading.isLoading$ | async"></div>
+
+<!-- Nav -->
+<header class="app-header">
+  <nav class="app-nav">
+    <a routerLink="/" class="nav-brand">
+      <span class="brand-icon"><mat-icon>hub</mat-icon></span>
+      <span class="brand-name">NgHub</span>
+    </a>
+
+    <div class="nav-links">
+      <a routerLink="/store"     routerLinkActive="active" class="nav-link">Store</a>
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-link"
+         [matTooltip]="auth.isAdmin ? '' : 'Login as Admin to access'">Dashboard</a>
+      <a routerLink="/forms"     routerLinkActive="active" class="nav-link">Forms</a>
+    </div>
+
+    <div class="nav-right">
+      <!-- Cart icon -->
+      <a mat-icon-button routerLink="/store/cart" class="cart-btn"
+         [matBadge]="cart.count$ | async"
+         matBadgeColor="warn"
+         [matBadgeHidden]="(cart.count$ | async) === 0">
+        <mat-icon>shopping_bag</mat-icon>
+      </a>
+
+      <!-- Auth -->
+      <ng-container *ngIf="auth.user$ | async as user; else loginBtn">
+        <button class="user-chip" [matMenuTriggerFor]="userMenu">
+          <span class="user-avatar">{{ user.name[0] }}</span>
+          <span class="user-name">{{ user.name }}</span>
+          <span class="user-role">{{ user.role }}</span>
+          <mat-icon class="user-chevron">expand_more</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon> Sign out
+          </button>
+        </mat-menu>
+      </ng-container>
+
+      <ng-template #loginBtn>
+        <button class="login-btn" [matMenuTriggerFor]="loginMenu">
+          Sign in <mat-icon>expand_more</mat-icon>
+        </button>
+        <mat-menu #loginMenu="matMenu">
+          <button mat-menu-item (click)="loginAsUser()">
+            <mat-icon>person</mat-icon> Continue as User
+          </button>
+          <button mat-menu-item (click)="loginAsAdmin()">
+            <mat-icon>admin_panel_settings</mat-icon> Continue as Admin
+          </button>
+        </mat-menu>
+      </ng-template>
+    </div>
+  </nav>
+</header>
+
+<main class="app-main">
+  <router-outlet></router-outlet>
+</main>

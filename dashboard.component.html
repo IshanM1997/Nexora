@@ -1,0 +1,92 @@
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Admin Dashboard</h1>
+      <p class="page-subtitle">Sales analytics and order management</p>
+    </div>
+    <span class="admin-badge"><mat-icon>verified_user</mat-icon> Admin only</span>
+  </div>
+
+  <!-- KPI strip -->
+  <div class="kpi-strip">
+    <div *ngFor="let k of kpis" class="kpi">
+      <div class="kpi__left">
+        <p class="kpi__label">{{ k.label }}</p>
+        <p class="kpi__value">{{ k.value }}</p>
+        <p class="kpi__change" [class.pos]="k.change > 0" [class.neg]="k.change < 0">
+          <mat-icon>{{ k.change > 0 ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+          {{ k.change > 0 ? '+' : '' }}{{ k.change }}%
+        </p>
+      </div>
+      <div class="kpi__icon-wrap"><mat-icon>{{ k.icon }}</mat-icon></div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <p class="chart-title">Monthly Revenue</p>
+      <canvas baseChart [data]="barData" [options]="barOptions" [type]="barType"></canvas>
+    </div>
+    <div class="chart-card chart-card--sm">
+      <p class="chart-title">Sales by Category</p>
+      <canvas baseChart [data]="doughnutData" [type]="doughnutType"></canvas>
+    </div>
+  </div>
+
+  <!-- Orders table -->
+  <div class="table-card">
+    <div class="table-head">
+      <h2 class="table-title">All Orders</h2>
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Search orders</mat-label>
+        <input matInput [(ngModel)]="filterValue" (ngModelChange)="applyFilter($event)" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <mat-table [dataSource]="dataSource" matSort>
+
+      <ng-container matColumnDef="id">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>#</mat-header-cell>
+        <mat-cell *matCellDef="let r">{{ r.id }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="product">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Product</mat-header-cell>
+        <mat-cell *matCellDef="let r">{{ r.product }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="category">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Category</mat-header-cell>
+        <mat-cell *matCellDef="let r"><span class="cat-chip">{{ r.category }}</span></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="amount">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Amount</mat-header-cell>
+        <mat-cell *matCellDef="let r" class="amount-cell">{{ r.amount | currency }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="date">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Date</mat-header-cell>
+        <mat-cell *matCellDef="let r">{{ r.date | date:'MMM d, y' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="region">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Region</mat-header-cell>
+        <mat-cell *matCellDef="let r">{{ r.region }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Status</mat-header-cell>
+        <mat-cell *matCellDef="let r">
+          <span [ngClass]="statusClass(r.status)">{{ r.status }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+    </mat-table>
+    <mat-paginator [pageSizeOptions]="[5, 10]" showFirstLastButtons></mat-paginator>
+  </div>
+</div>

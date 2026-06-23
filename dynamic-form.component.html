@@ -1,0 +1,82 @@
+<!-- Success state -->
+<div *ngIf="submitted" class="success-panel">
+  <mat-icon>check_circle</mat-icon>
+  <h3>Form Submitted Successfully!</h3>
+  <div class="submitted-data">
+    <div *ngFor="let entry of submittedValues | keyvalue" class="data-row">
+      <span class="data-key">{{ entry.key }}</span>
+      <span class="data-val">{{ entry.value }}</span>
+    </div>
+  </div>
+  <button mat-raised-button color="primary" (click)="reset()">Submit Another</button>
+</div>
+
+<!-- Form -->
+<form *ngIf="!submitted" [formGroup]="form" (ngSubmit)="submit()" novalidate class="dyn-form">
+
+  <ng-container *ngFor="let field of config.fields">
+    <div *ngIf="isVisible(field)" class="field-wrap" [class.hidden]="!isVisible(field)">
+
+      <!-- text / email / number -->
+      <mat-form-field *ngIf="['text','email','number'].includes(field.type)" appearance="outline" class="full-w">
+        <mat-label>{{ field.label }}</mat-label>
+        <input matInput [formControlName]="field.key" [type]="field.type"
+          [placeholder]="field.placeholder || ''" />
+        <mat-hint *ngIf="field.hint">{{ field.hint }}</mat-hint>
+        <mat-error>{{ getError(field.key) }}</mat-error>
+      </mat-form-field>
+
+      <!-- textarea -->
+      <mat-form-field *ngIf="field.type === 'textarea'" appearance="outline" class="full-w">
+        <mat-label>{{ field.label }}</mat-label>
+        <textarea matInput [formControlName]="field.key" rows="4"
+          [placeholder]="field.placeholder || ''"></textarea>
+        <mat-hint *ngIf="field.maxLength" align="end">
+          {{ form.get(field.key)?.value?.length || 0 }} / {{ field.maxLength }}
+        </mat-hint>
+        <mat-error>{{ getError(field.key) }}</mat-error>
+      </mat-form-field>
+
+      <!-- select -->
+      <mat-form-field *ngIf="field.type === 'select'" appearance="outline" class="full-w">
+        <mat-label>{{ field.label }}</mat-label>
+        <mat-select [formControlName]="field.key">
+          <mat-option *ngFor="let opt of field.options" [value]="opt.value">
+            {{ opt.label }}
+          </mat-option>
+        </mat-select>
+        <mat-error>{{ getError(field.key) }}</mat-error>
+      </mat-form-field>
+
+      <!-- radio -->
+      <div *ngIf="field.type === 'radio'" class="radio-group">
+        <label class="field-label">
+          {{ field.label }}
+          <span *ngIf="field.required" class="required">*</span>
+        </label>
+        <mat-radio-group [formControlName]="field.key" class="radio-options">
+          <mat-radio-button *ngFor="let opt of field.options" [value]="opt.value">
+            {{ opt.label }}
+          </mat-radio-button>
+        </mat-radio-group>
+        <mat-error *ngIf="form.get(field.key)?.touched && form.get(field.key)?.invalid">
+          {{ getError(field.key) }}
+        </mat-error>
+      </div>
+
+      <!-- checkbox -->
+      <div *ngIf="field.type === 'checkbox'" class="checkbox-wrap">
+        <mat-checkbox [formControlName]="field.key" color="primary">
+          {{ field.label }}
+        </mat-checkbox>
+        <p *ngIf="field.hint" class="text-muted" style="margin:4px 0 0 28px;font-size:0.8rem;">{{ field.hint }}</p>
+      </div>
+
+    </div>
+  </ng-container>
+
+  <div class="form-actions">
+    <button type="button" mat-stroked-button (click)="reset()">Reset</button>
+    <button type="submit" mat-raised-button color="primary">Submit Form</button>
+  </div>
+</form>
